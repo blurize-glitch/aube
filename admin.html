@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUBE | Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush:#FCFAF8;
+    --sand:#E8DDD6;
+    --rose:#D48A96;
+    --rose-deep:#C67686;
+    --ink:#777777;
+    --ink-deep:#2C2C2C;
+    --cream:#FFFFFF;
+    --border:#EFE7E2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--blush);
+    color:var(--ink-deep);
+    font-family:'Jost',sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,.serif{font-family:'Cormorant Garamond',serif;font-weight:500;}
+
+  /* ---------- GATE ---------- */
+  .gate{
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:2rem;
+  }
+  .gate-box{
+    background:var(--cream);
+    padding:2.6rem 2.2rem;
+    border-radius:6px;
+    width:min(360px,90vw);
+    box-shadow:0 20px 50px -20px rgba(44,44,44,0.3);
+    text-align:center;
+  }
+  .gate-box h1{font-size:1.8rem;font-style:italic;margin-bottom:0.4rem;}
+  .gate-box p{font-size:0.85rem;color:var(--ink);margin-bottom:1.6rem;line-height:1.6;}
+  .gate-box input{
+    width:100%;
+    background:none;border:none;border-bottom:1px solid var(--border);
+    font-family:'Jost',sans-serif;font-size:1rem;padding:0.7rem 0.2rem;
+    color:var(--ink-deep);margin-bottom:1.2rem;text-align:center;
+  }
+  .gate-box input:focus{outline:none;border-color:var(--rose-deep);}
+  .gate-box button{
+    width:100%;
+    background:var(--rose-deep);color:#fff;border:none;
+    padding:0.9rem;border-radius:2px;
+    font-family:'Jost',sans-serif;font-size:0.85rem;letter-spacing:0.05em;
+    text-transform:uppercase;cursor:pointer;
+    transition:background .3s ease;
+  }
+  .gate-box button:hover{background:var(--rose);}
+  .gate-error{color:#B3413E;font-size:0.82rem;margin-top:0.9rem;min-height:1.1em;}
+
+  /* ---------- DASHBOARD ---------- */
+  .dash{display:none;padding:2.5rem 5% 5rem;max-width:1100px;margin:0 auto;}
+  .dash-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:2.4rem;flex-wrap:wrap;gap:1rem;
+  }
+  .dash-head h1{font-size:2rem;font-style:italic;}
+  .dash-head p{font-size:0.85rem;color:var(--ink);}
+  .logout-btn{
+    background:none;border:1px solid var(--border);color:var(--ink-deep);
+    padding:0.55rem 1.1rem;border-radius:2px;font-family:'Jost',sans-serif;
+    font-size:0.8rem;cursor:pointer;
+  }
+  .logout-btn:hover{border-color:var(--rose-deep);color:var(--rose-deep);}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;
+    margin-bottom:2.6rem;
+  }
+  .stat-card{
+    background:var(--cream);border-radius:4px;padding:1.6rem;
+    box-shadow:0 10px 26px -18px rgba(44,44,44,0.25);
+  }
+  .stat-card .num{font-size:2.2rem;font-family:'Cormorant Garamond',serif;color:var(--rose-deep);}
+  .stat-card .lbl{font-size:0.78rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink);margin-top:0.3rem;}
+
+  .notice{
+    background:#FBF3E7;border:1px solid #EAD9BB;color:#7A5E2E;
+    font-size:0.82rem;line-height:1.6;
+    padding:1rem 1.2rem;border-radius:4px;margin-bottom:2rem;
+  }
+
+  .panel{
+    background:var(--cream);border-radius:4px;
+    padding:1.6rem;box-shadow:0 10px 26px -18px rgba(44,44,44,0.25);
+    margin-bottom:2rem;
+    overflow-x:auto;
+  }
+  .panel h2{font-size:1.2rem;margin-bottom:1.2rem;}
+  table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+  th{
+    text-align:left;font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;
+    color:var(--ink);padding:0.7rem 0.6rem;border-bottom:1px solid var(--border);
+  }
+  td{padding:0.8rem 0.6rem;border-bottom:1px solid var(--border);color:var(--ink-deep);}
+  tr:last-child td{border-bottom:none;}
+  .empty-row td{text-align:center;color:var(--ink);padding:2rem 0;}
+  .del-btn{
+    background:none;border:none;color:#B3413E;cursor:pointer;font-size:0.8rem;
+  }
+  .del-btn:hover{text-decoration:underline;}
+  .status-select{
+    font-family:'Jost',sans-serif;font-size:0.82rem;
+    background:var(--blush);border:1px solid var(--border);
+    border-radius:3px;padding:0.4rem 0.5rem;color:var(--ink-deep);
+  }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <h1>AUBE Admin</h1>
+    <p>Sign in with your admin account to view all signed-up users.</p>
+    <input type="email" id="adminEmail" placeholder="Admin email">
+    <input type="password" id="adminPassword" placeholder="Password">
+    <button id="unlockBtn">Sign In</button>
+    <p class="gate-error" id="gateError"></p>
+  </div>
+</div>
+
+<div class="dash" id="dash">
+  <div class="dash-head">
+    <div>
+      <h1>AUBE Admin</h1>
+      <p>Users who signed up in this browser</p>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Log out</button>
+  </div>
+
+  <div class="notice" id="notice">
+    Live data from your AUBE Firestore database. This updates as customers sign up from any device.
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="num" id="statUsers">0</div><div class="lbl">Total signed-up users</div></div>
+    <div class="stat-card"><div class="num" id="statWeek">0</div><div class="lbl">New this week</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Users</h2>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Joined</th><th>Order Status</th><th></th></tr>
+      </thead>
+      <tbody id="usersBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+  // ============================================================
+  // FIREBASE SETUP — paste the SAME config you used in aube.html
+  // ============================================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import {
+    getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
+    setPersistence, browserSessionPersistence
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+  import {
+    getFirestore, collection, getDocs, deleteDoc, updateDoc, doc, query, orderBy
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBVq6QYcmFCDAz2wPYe4PEV7C8pAfMF2M0",
+    authDomain: "aube-a85b2.firebaseapp.com",
+    projectId: "aube-a85b2",
+    storageBucket: "aube-a85b2.firebasestorage.app",
+    messagingSenderId: "893808743465",
+    appId: "1:893808743465:web:f9711425688c0a1ca53838"
+  };
+
+  // The only email allowed to see this dashboard.
+  // Set this to the email of the account YOU sign up with on aube.html.
+  const ADMIN_EMAIL = "peaceolayiwola2004@gmail.com";
+
+  const fbApp = initializeApp(firebaseConfig);
+  const auth = getAuth(fbApp);
+  const db = getFirestore(fbApp);
+  // ============================================================
+
+  // This page's login is scoped to THIS browser tab only (sessionStorage),
+  // separate from aube.html's storage — so signing in here never bleeds
+  // into the main site, even in the same browser. It does survive a
+  // refresh of this tab, but closing the tab (or opening admin.html in a
+  // fresh tab) requires signing in again.
+  await setPersistence(auth, browserSessionPersistence);
+
+  const gate = document.getElementById('gate');
+  const dash = document.getElementById('dash');
+  const adminEmail = document.getElementById('adminEmail');
+  const adminPassword = document.getElementById('adminPassword');
+  const unlockBtn = document.getElementById('unlockBtn');
+  const gateError = document.getElementById('gateError');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  async function unlock(){
+    gateError.textContent = '';
+    try {
+      const cred = await signInWithEmailAndPassword(auth, adminEmail.value.trim(), adminPassword.value);
+      if (cred.user.email !== ADMIN_EMAIL){
+        gateError.textContent = 'This account is not authorized for admin access.';
+        await signOut(auth);
+        return;
+      }
+    } catch (err) {
+      gateError.textContent = 'Incorrect email or password.';
+    }
+  }
+  unlockBtn.addEventListener('click', unlock);
+  adminPassword.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+
+  logoutBtn.addEventListener('click', () => signOut(auth));
+
+  onAuthStateChanged(auth, (user) => {
+    if (user && user.email === ADMIN_EMAIL){
+      gate.style.display = 'none';
+      dash.style.display = 'block';
+      renderDashboard();
+    } else {
+      gate.style.display = 'flex';
+      dash.style.display = 'none';
+    }
+  });
+
+  async function renderDashboard(){
+    const body = document.getElementById('usersBody');
+    body.innerHTML = '<tr class="empty-row"><td colspan="5">Loading…</td></tr>';
+
+    const q = query(collection(db, 'users'), orderBy('joined', 'desc'));
+    const snap = await getDocs(q);
+
+    const users = [];
+    snap.forEach(d => users.push({ id: d.id, ...d.data() }));
+
+    document.getElementById('statUsers').textContent = users.length;
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const newThisWeek = users.filter(u => u.joined && u.joined.toMillis && u.joined.toMillis() > weekAgo).length;
+    document.getElementById('statWeek').textContent = newThisWeek;
+
+    if (users.length === 0){
+      body.innerHTML = '<tr class="empty-row"><td colspan="5">No users have signed up yet.</td></tr>';
+      return;
+    }
+
+    const STATUSES = ['none', 'pending', 'delivering', 'delivered'];
+    const STATUS_LABELS = { none: 'No active order', pending: 'Pending', delivering: 'Out for delivery', delivered: 'Delivered' };
+
+    body.innerHTML = users.map(u => {
+      const joined = u.joined && u.joined.toDate
+        ? u.joined.toDate().toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' })
+        : '—';
+      const currentStatus = u.orderStatus || 'none';
+      const options = STATUSES.map(s => `<option value="${s}" ${s === currentStatus ? 'selected' : ''}>${STATUS_LABELS[s]}</option>`).join('');
+      return `
+        <tr>
+          <td>${u.name || '—'}</td>
+          <td>${u.email}</td>
+          <td>${joined}</td>
+          <td><select class="status-select" data-id="${u.id}">${options}</select></td>
+          <td><button class="del-btn" data-id="${u.id}">Remove</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    body.querySelectorAll('.status-select').forEach(select => {
+      select.addEventListener('change', async () => {
+        await updateDoc(doc(db, 'users', select.dataset.id), { orderStatus: select.value });
+      });
+    });
+
+    body.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Remove this user record? This only deletes their profile data, not their login.')) return;
+        await deleteDoc(doc(db, 'users', btn.dataset.id));
+        renderDashboard();
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
